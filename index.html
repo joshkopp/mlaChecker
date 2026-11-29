@@ -268,7 +268,8 @@ listChecks(null);
 
 /* ---------- loading Python + python-docx ---------- */
 let py=null,ready=false,pending=null;
-const msg=(t,bad)=>{$('msg').textContent=t;$('msg').classList.toggle('bad',!!bad)};
+const msg=(t,bad)=>{const m=$('msg');m.textContent=t;m.classList.toggle('bad',!!bad);if(bad){m.animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],{duration:260})}};
+const clearReport=()=>{$('results').hidden=true;$('totals').hidden=true}; // an error shouldn't leave the last essay's report on screen
 const prog=p=>$('load').style.setProperty('--p',p+'%');
 function boot(){
   const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
@@ -297,17 +298,17 @@ function run(kind,payload,name){
     if(kind==='text'){py.globals.set('pasted',payload);data=JSON.parse(py.runPython('run_text(pasted)'))}
     else{py.FS.writeFile('/tmp/essay.docx',payload);data=JSON.parse(py.runPython("run_docx('/tmp/essay.docx')"))}
   }catch(e){
-    console.error(e);
+    console.error(e);clearReport();
     msg(kind==='docx'?`Couldn’t read ${name||'that file'}. Make sure it’s a Word .docx file, not .doc or .pdf.`:'Something went wrong while checking. Try pasting the essay again.',true);
     return;
   }
-  if(!data.checklist.length){msg(data.issues[0]?data.issues[0].msg:'That’s too short to check.',true);return}
+  if(!data.checklist.length){clearReport();msg(data.issues[0]?data.issues[0].msg:'That’s too short to check.',true);return}
   lastKind=kind;msg(kind==='docx'?`Checked ${name}.`:'Checked.');
   show(data,kind,name);
 }
 $('check').onclick=()=>{
   if($('tFile').getAttribute('aria-selected')==='true'){$('file').click();return}
-  const t=$('essay').value;if(!t.trim()){msg('Paste your essay first.',true);$('essay').focus();return}
+  const t=$('essay').value;if(!t.trim()){clearReport();msg('Paste your essay first.',true);$('essay').focus();return}
   lastText=t;run('text',t);
 };
 $('sample').onclick=()=>{selectTab('paste');$('essay').value=SAMPLE;lastText=SAMPLE;run('text',SAMPLE)};

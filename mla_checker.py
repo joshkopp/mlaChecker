@@ -61,7 +61,7 @@ def analyze(texts, doc=None):
         out.append(dict(key=key, level=level, msg=msg, para=para, frag=frag))
     ne = [i for i, t in enumerate(texts) if t.strip()]
     if len(ne) < 6:
-        add("heading", "ERROR", "Too short to check. Is this the full essay?")
+        add("heading", "ERROR", "Not enough lines to check. Paste the whole essay with the heading, title and each paragraph on its own line.")
         return out, []
 
     if doc:
